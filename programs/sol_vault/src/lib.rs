@@ -52,7 +52,8 @@ pub mod sol\_vault {
 }
 
 #[derive(Accounts)]
-pub struct Deposit<'info>,
+pub struct Deposit<'info> {
+
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -62,4 +63,34 @@ pub struct Deposit<'info>,
         bump,
     )]
 
-    pub vault: SystemAccount
+    pub vault: SystemAccount<'info>,
+
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct Withdraw<'info> {
+
+    #[account(mut)]
+    pub signer: Signer<'info>,
+
+    #[account(
+        mut,
+        seeds = [b"vault", signer().as_ref()],
+        bump,
+    )]
+
+    pub vault: SystemAccount<'info>,
+
+    pub system_program: Program<'info, System>,
+}
+
+#[error_code]
+pub enum VaultError {
+    #[msg("Deposit or withdrawal amount must be greater than 0.")]
+    InvalidAmount,
+    #[msg("Vault has insufficient funds for this withdrawal.")]
+    InsufficientFunds,
+}
+
+
